@@ -3,9 +3,13 @@
 /local.properties
 /.idea
 .DS_Store
-/build
+build/
+app/build/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
-# Keep google-services.json as placeholder — replace with real one before building
+.firebaserc
+firebase-debug.log
+.swiftpm
+.build
