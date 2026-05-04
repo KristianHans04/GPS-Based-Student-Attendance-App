@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function: check if caller is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function: get user document
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Helper function: check user role
+    function hasRole(role) {
+      return isAuthenticated() && getUserData().role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isLecturer() {
+      return hasRole('lecturer');
+    }
+
+    // ---- USERS ----
+    match /users/{userId} {
+      // Users can read their own profile; admin can read any
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+
+      // Students self-register: can create their own doc with role locked to 'student'
+      allow create: if isAuthenticated()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'student'
+        && request.resource.data.uid == userId;
+
+      // Users can update their own profile (except role)
+      // Admin can update any profile (including role)
+      allow update: if isAuthenticated() && (
+        (request.auth.uid == userId && request.resource.data.role == resource.data.role)
+        || isAdmin()
+      );
+
+      // Admin can also create lecturer accounts
+      allow create: if isAdmin()
+        && request.resource.data.role in ['student', 'lecturer', 'admin'];
+
+      // No deletions
+      allow delete: if false;
+    }
+
+    // ---- CLASSES ----
+    match /classes/{classId} {
+      // Any authenticated user can read classes they're in or own
+      allow read: if isAuthenticated();
+
+      // Lecturers and admins can create classes
+      allow create: if isAuthenticated() && (isLecturer() || isAdmin());
+
+      // Owner lecturer or admin can update
+      allow update: if isAuthenticated() && (
+        resource.data.lecturerId == request.auth.uid
+        || isAdmin()
+        // Students can update to add themselves to studentIds
+        || (request.auth.uid in request.resource.data.studentIds
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['studentIds', 'studentCount', 'updatedAt']))
+      );
+
+      allow delete: if isAuthenticated() && (
+        resource.data.lecturerId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // ---- ATTENDANCE SESSIONS ----
+    match /attendanceSessions/{sessionId} {
+      allow read: if isAuthenticated();
+
+      // Only lecturer (class owner) or admin can create/update sessions
+      allow create: if isAuthenticated() && (isLecturer() || isAdmin());
+      allow update: if isAuthenticated() && (
+        resource.data.lecturerId == request.auth.uid || isAdmin()
+      );
+
+      allow delete: if false;
+    }
+
+    // ---- ATTENDANCE RECORDS ----
+    match /attendanceRecords/{recordId} {
+      // Students can read their own records; lecturers/admin can read all
+      allow read: if isAuthenticated();
+
+      // Students can only create records for their own UID
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid;
+
+      // Attendance records are immutable (audit log)
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

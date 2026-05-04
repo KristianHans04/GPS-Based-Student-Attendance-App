@@ -1,0 +1,314 @@
+There are quite a number of important requirements for this app, and I need you to handle it carefully, comprehensively, and with long-term maintainability in mind.
+
+Project title
+GPS-Based Student Attendance App
+
+Core objective
+Develop a mobile app that:
+1. Allows students to sign attendance only while physically within the classroom using GPS.
+2. Prevents proxy sign-ins, meaning only the actual student should be able to sign for themselves.
+3. Generates attendance reports immediately after class.
+
+Primary functional scope
+The app must include:
+- Mobile app authentication using ID/password and/or biometrics
+- GPS-based attendance sign-in
+- Analytics/report views
+- Backend/cloud support for authentication, GPS verification, attendance storage, and report generation
+- Database support for student records, class records, attendance logs, and reports
+- Optional security enhancements such as push notifications and/or selfie verification if they materially strengthen the anti-proxy requirement
+
+Very important delivery rule
+This work must not stop halfway.
+It should only stop once everything is implemented end to end, all flows work properly, everything relevant is tested, and there are no fake interactions, dummy buttons, placeholder actions, or dead UI.
+
+Every button, form, action, and screen must have a real purpose and a real working backend-connected flow where applicable.
+
+Platform requirements
+- Mobile-first app
+- Must run on Android 10+
+- UX should feel clean, modern, intuitive, and production-ready on Android devices
+- Performance should be smooth on normal mid-range Android phones
+- The app should be structured for long-term support and maintainability
+
+Before writing code
+Before you make any code changes at all, I want you to first create a very detailed implementation document inside the codebase.
+
+This implementation document must:
+- be extremely detailed
+- be production-oriented
+- explain everything you are going to do
+- break the work down into tasks, subtasks, edge cases, architecture decisions, UI flows, backend flows, database design, background jobs if needed, security layers, permissions, validations, reports, testing, deployment considerations, and any migration/setup steps
+
+Every actionable item in that document must have a checkbox on the left using:
+[ ]
+
+Once an item is completed during implementation, mark it as:
+[X]
+
+This document should be detailed enough that once every item is marked complete, we can confidently ship or prepare for production.
+
+Working rules
+- Do not hallucinate
+- Do not assume unclear behavior
+- Ask questions whenever something is genuinely ambiguous
+- Reuse the existing codebase, architecture, libraries, and patterns where appropriate if a codebase already exists
+- If no codebase exists yet, create a clean, maintainable structure with strong foundations
+- Prefer robust long-term solutions over shortcuts
+- Think carefully about time complexity, space complexity, and maintainability
+- Maintain strong UI consistency across the app
+- Use a mobile-first approach throughout
+- Ensure proper DB integrity and do not lose important historical data
+- Do not create shallow implementations just to satisfy visible UI
+- Do not add dummy buttons, fake forms, fake loading states, or dead pages
+- Do not stop after partial completion
+- Finish the app end to end and verify it properly
+
+Main features to build
+
+1. Authentication and identity verification
+The app must support secure student authentication.
+
+Requirements:
+- Login with student ID and password
+- Support biometric login if the device supports it
+- Ensure session handling is secure
+- Handle invalid credentials properly
+- Handle logout properly
+- Ensure students can only access their own attendance experience
+- Include admin/lecturer/staff access if needed for class management and reports, but only if grounded in the actual requirements or necessary for the app to function properly
+
+Because proxy sign-ins are a core concern, think carefully about identity assurance.
+If stronger anti-proxy enforcement is needed, implement it properly, for example through:
+- device-based checks
+- biometric confirmation
+- selfie/liveness-style confirmation if appropriate
+- attendance token/session validation
+- other reasonable anti-abuse controls
+
+Do not add security theater. Use measures that are actually meaningful.
+
+2. GPS-based classroom attendance
+This is the heart of the app.
+
+Requirements:
+- A student should only be able to sign attendance when physically within the allowed classroom area
+- Implement real GPS/location verification
+- Use geofencing or an equivalent robust distance-based validation approach
+- The classroom location must be configurable/stored properly
+- Attendance sign-in should fail if the student is outside the allowed radius
+- The system should clearly tell the user why sign-in failed if location requirements are not met
+- Handle location permission requests properly
+- Handle GPS disabled cases properly
+- Handle poor signal or low-accuracy location cases properly
+- Prevent repeated sign-ins for the same class session unless the business logic explicitly allows it
+- Ensure sign-in timestamps are stored accurately
+
+Think carefully about:
+- classroom radius tolerance
+- GPS inaccuracies
+- anti-spoofing considerations
+- device permission denial
+- app lifecycle interruptions
+- duplicate attendance attempts
+- network instability during sign-in
+
+3. Proxy sign-in prevention
+This is not optional.
+
+The app must be designed so that only the real student can sign for themselves.
+
+Requirements:
+- Prevent a student from signing on behalf of another student
+- Prevent easy abuse through weak client-side-only validation
+- Ensure the backend is the source of truth for attendance eligibility
+- Tie attendance submission to authenticated identity
+- Add meaningful safeguards so the attendance flow is not easily exploitable
+- If biometrics and/or selfie verification meaningfully strengthen this flow, implement them properly
+- If there are tradeoffs between UX and security, choose a balanced production-quality solution, not a shortcut
+
+You must think through real abuse cases and close the obvious holes.
+
+4. Attendance records and storage
+Requirements:
+- Store student information
+- Store class information
+- Store attendance records
+- Store report data/history
+- Keep the schema clean and maintainable
+- Ensure data integrity
+- Ensure historical attendance is not accidentally overwritten
+- Make it possible to audit who signed in, when they signed in, for which class, from what validated context, and whether the sign-in was accepted or rejected
+
+5. Reports and analytics
+The app should generate attendance reports immediately after class or as soon as the attendance window closes, depending on the flow you determine is best and grounded in the actual app design.
+
+Requirements:
+- Generate attendance reports quickly and accurately
+- Show useful analytics in the app where appropriate
+- Provide lecturer/admin-side attendance summaries if the architecture requires it
+- Reports should be based on real stored data, not frontend calculations alone
+- Reports should be exportable if that is appropriate for the platform and use case
+- Ensure accuracy and consistency in all report numbers
+
+Think through:
+- per-class attendance
+- per-student attendance history
+- absentee lists
+- attendance percentages
+- late vs present if applicable
+- class/session summaries
+- immediate post-class report generation
+
+6. UI/UX requirements
+This app must be mobile first.
+
+Requirements:
+- Design proper login screens
+- Design proper attendance screens
+- Design proper reports/analytics screens
+- Ensure the app works well on Android 10+
+- Ensure layouts are responsive and usable on mobile devices first
+- Ensure forms, buttons, lists, and navigation are touch-friendly
+- Ensure accessibility is considered where practical
+- Ensure the app looks production-ready, not like a prototype
+
+No meaningless UI.
+Every screen must exist for a reason.
+Every button must do something real.
+
+7. Backend and API requirements
+Requirements:
+- Handle authentication securely
+- Handle GPS verification securely
+- Handle attendance write/read operations securely
+- Handle report generation correctly
+- Validate all important inputs on the backend
+- Avoid trusting the client for critical security decisions
+- Ensure endpoints/services are designed cleanly
+- Ensure errors are handled clearly and consistently
+- Make the system maintainable for future extension
+
+8. Notifications and user feedback
+If reminders, confirmations, or important attendance-related alerts improve the flow, implement them properly.
+
+At minimum, ensure the app gives clear in-app feedback for:
+- successful login
+- failed login
+- successful attendance sign-in
+- rejected attendance sign-in
+- missing permissions
+- GPS/location problems
+- report availability or attendance completion status if relevant
+
+If push notifications are implemented, they must have a real use and real backend flow, not just exist as decoration.
+
+9. Admin/lecturer/class-management support
+The project brief focuses heavily on the student side, but the app cannot function meaningfully unless there is some way to define classes, locations, sessions, and view reports.
+
+So you need to implement the necessary management functionality required to make the system truly usable end to end.
+
+That means thinking through and implementing the real minimum operational flows such as:
+- creating or managing class information
+- associating students with classes if required
+- setting classroom GPS location/radius
+- opening and/or closing attendance sessions if needed
+- viewing attendance reports
+- reviewing attendance logs
+
+Do not invent unnecessary complexity, but do implement enough for the full system to work properly end to end.
+
+10. Android 10+ compatibility
+This app must run on Android 10+.
+
+Requirements:
+- Use libraries and platform behavior that support Android 10+
+- Handle runtime permissions properly
+- Ensure location access flows comply with Android behavior
+- Ensure biometric support is implemented using supported Android approaches where applicable
+- Test on Android 10+ compatible targets/emulators/devices
+- Avoid using features that require newer Android versions unless you provide a supported fallback
+
+Evaluation alignment
+Build this in a way that strongly supports the likely evaluation criteria:
+- system design and HCI
+- clear layout and usability
+- sound database logic
+- app functionality
+- GPS working correctly
+- authentication being secure
+- reports being accurate
+
+Implementation standards
+I want the best long-term implementation, not a rushed one.
+
+That means:
+- good architecture
+- strong validation
+- clear modularity
+- production-quality state handling
+- proper error handling
+- proper testing
+- no dead code
+- no fake integrations
+- no unfinished flows
+- no placeholder-only screens
+
+Testing requirements
+Once implementation is complete, add and run thorough tests.
+
+This must include both functional correctness and edge-case coverage.
+
+Tests should cover at minimum:
+- login with valid credentials
+- login with invalid credentials
+- biometric auth flow if implemented
+- session/auth protection
+- location permission flows
+- GPS enabled/disabled cases
+- attendance allowed when inside the classroom radius
+- attendance rejected when outside the radius
+- duplicate attendance prevention
+- low-accuracy or invalid location handling
+- anti-proxy protections
+- backend validation for attendance submission
+- class/session attendance correctness
+- report generation accuracy
+- analytics correctness
+- UI behavior for success and error states
+- Android 10+ compatibility-critical flows
+- any admin/lecturer management flows needed to make the system fully usable
+- regression tests for all major user flows
+
+Do not game the tests with shallow shortcuts.
+Do not patch around them.
+Implement the real behavior properly, then test that real behavior thoroughly.
+
+End-to-end completion requirement
+This app is not complete until:
+- all major flows are implemented end to end
+- all buttons and actions have real working purposes
+- mobile-first UI is done properly
+- Android 10+ support is respected
+- backend and database behavior are working properly
+- attendance can actually be used in a real scenario
+- reports are actually generated correctly
+- the anti-proxy measures are meaningfully implemented
+- all relevant tests are written
+- all relevant tests pass
+
+Execution order
+1. Inspect the current codebase if one exists.
+2. Create the detailed checkbox-based implementation document.
+3. Break the work into architecture, UI, backend, database, security, attendance logic, reporting, and testing subtasks.
+4. Only then begin implementation.
+5. Update the checklist from [ ] to [X] as work is completed.
+6. Continue until the app is fully implemented end to end.
+7. Run all relevant tests and fix failures properly.
+8. Stop only when everything is truly done.
+
+If anything is ambiguous, ask clear questions instead of guessing.
+Build this carefully, fully, and in a way that will stand the test of time.
+
+When committing, modularize your commits, don't have a commit with 100 files changed, and write clear commit messages that explain what was done and why.
+Also, don't add the trailer message "co-authored-by..." to your commits. Once you're done you'll let me know whereI can find the APK to test the app on Android.
