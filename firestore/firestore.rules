@@ -30,11 +30,12 @@ service cloud.firestore {
       // Users can read their own profile; admin can read any
       allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
 
-      // Students self-register: can create their own doc with role locked to 'student'
+      // Self-registration: users can create their own doc as student or lecturer
+      // Admin accounts can only be created by existing admins
       allow create: if isAuthenticated()
         && request.auth.uid == userId
-        && request.resource.data.role == 'student'
-        && request.resource.data.uid == userId;
+        && request.resource.data.uid == userId
+        && request.resource.data.role in ['student', 'lecturer'];
 
       // Users can update their own profile (except role)
       // Admin can update any profile (including role)

@@ -33,6 +33,7 @@ class AuthRepository @Inject constructor(
         name: String,
         email: String,
         password: String,
+        role: UserRole,
         studentId: String,
         deviceId: String,
         deviceModel: String
@@ -45,8 +46,8 @@ class AuthRepository @Inject constructor(
                 uid = uid,
                 email = email,
                 name = name,
-                role = UserRole.STUDENT,
-                studentId = studentId,
+                role = role,
+                studentId = if (role == UserRole.STUDENT) studentId else "",
                 deviceId = deviceId,
                 deviceModel = deviceModel,
                 createdAt = Timestamp.now(),

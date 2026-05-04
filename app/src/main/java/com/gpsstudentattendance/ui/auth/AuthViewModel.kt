@@ -22,6 +22,7 @@ data class AuthUiState(
     // Registration fields
     val regName: String = "",
     val regEmail: String = "",
+    val regRole: UserRole = UserRole.STUDENT,
     val regStudentId: String = "",
     val regPassword: String = "",
     val regConfirmPassword: String = "",
@@ -95,6 +96,10 @@ class AuthViewModel @Inject constructor(
 
     fun updateRegEmail(email: String) {
         _uiState.value = _uiState.value.copy(regEmail = email, emailError = null, error = null)
+    }
+
+    fun updateRegRole(role: UserRole) {
+        _uiState.value = _uiState.value.copy(regRole = role, studentIdError = null, error = null)
     }
 
     fun updateRegStudentId(id: String) {
@@ -171,7 +176,7 @@ class AuthViewModel @Inject constructor(
             updatedState = updatedState.copy(emailError = "Valid email is required")
             hasError = true
         }
-        if (state.regStudentId.isBlank()) {
+        if (state.regStudentId.isBlank() && state.regRole == UserRole.STUDENT) {
             updatedState = updatedState.copy(studentIdError = "Student ID is required")
             hasError = true
         }
@@ -195,6 +200,7 @@ class AuthViewModel @Inject constructor(
                 name = state.regName.trim(),
                 email = state.regEmail.trim(),
                 password = state.regPassword,
+                role = state.regRole,
                 studentId = state.regStudentId.trim(),
                 deviceId = deviceIdHelper.getDeviceId(),
                 deviceModel = deviceIdHelper.getDeviceModel()
