@@ -24,6 +24,9 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
+      - name: Write google-services.json from secret
+        run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -38,29 +41,18 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           files: app/build/outputs/apk/debug/app-debug.apk
-          tag_name: ${{ github.run_number }}
+          tag_name: build-${{ github.run_number }}
           name: Release ${{ github.run_number }}
           body: |
-            ## GPS Student Attendance App - Build ${{ github.run_number }}
+            ## GPS Student Attendance App — Build ${{ github.run_number }}
             
-            **Build Info:**
-            - Commit: ${{ github.sha }}
-            - Branch: main
-            - Built at: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            **Commit:** `${{ github.sha }}`
+            **Workflow:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
             
-            **Downloads:**
-            - `app-debug.apk` - Debug build of the attendance app
-            
-            ### Installation:
+            ### Install
+            Download `app-debug.apk` and open it on your Android device.
             ```bash
             adb install app-debug.apk
             ```
-            
-            Or download and install directly on your device.
-            
-            **Test Accounts:**
-            - Student: `student@example.com` / `Test1234!`
-            - Lecturer: `lecturer@example.com` / `Test1234!`
-            - Admin: `admin@example.com` / `Test1234!`
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -13,3 +13,7 @@ local.properties
 firebase-debug.log
 .swiftpm
 .build
+
+# Firebase — never commit these
+app/google-services.json
+google-services.json
