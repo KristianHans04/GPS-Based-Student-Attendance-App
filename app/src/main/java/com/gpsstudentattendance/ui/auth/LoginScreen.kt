@@ -134,21 +134,21 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedButton(
-                    onClick = { viewModel.quickLogin("student@test.com", "test1234") },
+                    onClick = { viewModel.quickLogin("student@example.com", "Test1234!") },
                     modifier = Modifier.weight(1f),
                     enabled = !state.isLoading
                 ) {
                     Text("Student", style = MaterialTheme.typography.labelSmall)
                 }
                 OutlinedButton(
-                    onClick = { viewModel.quickLogin("lecturer@test.com", "test1234") },
+                    onClick = { viewModel.quickLogin("lecturer@example.com", "Test1234!") },
                     modifier = Modifier.weight(1f),
                     enabled = !state.isLoading
                 ) {
                     Text("Lecturer", style = MaterialTheme.typography.labelSmall)
                 }
                 OutlinedButton(
-                    onClick = { viewModel.quickLogin("admin@test.com", "test1234") },
+                    onClick = { viewModel.quickLogin("admin@example.com", "Test1234!") },
                     modifier = Modifier.weight(1f),
                     enabled = !state.isLoading
                 ) {
@@ -158,7 +158,7 @@ fun LoginScreen(
 
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Create these accounts via Register first",
+                text = "Demo accounts — password: Test1234!",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 textAlign = TextAlign.Center,
